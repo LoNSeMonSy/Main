@@ -293,6 +293,18 @@
           }
         },
         {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
           "id": "groupBy",
           "options": {
             "fields": {
@@ -396,6 +408,10 @@
               {
                 "id": "custom.width",
                 "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
               }
             ]
           },
@@ -582,6 +598,18 @@
           }
         },
         {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
           "id": "groupBy",
           "options": {
             "fields": {
@@ -684,6 +712,10 @@
               {
                 "id": "custom.width",
                 "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
               }
             ]
           },
