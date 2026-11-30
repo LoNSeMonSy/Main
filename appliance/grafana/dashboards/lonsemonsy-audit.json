@@ -479,7 +479,7 @@
       "title": "Who logged in",
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 6
       },
@@ -501,7 +501,7 @@
               "id": "1",
               "type": "raw_data",
               "settings": {
-                "size": "200",
+                "size": "500",
                 "order": "desc",
                 "useTimeRange": true
               }
@@ -513,29 +513,85 @@
       ],
       "transformations": [
         {
+          "id": "calculateField",
+          "options": {
+            "mode": "reduceRow",
+            "alias": "User",
+            "reduce": {
+              "include": [
+                "data.dstuser",
+                "data.srcuser",
+                "data.win.eventdata.targetUserName"
+              ],
+              "reducer": "firstNotNull"
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent.name": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "User": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "data.srcip": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "timestamp": {
+                "aggregations": [
+                  "max",
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
-            "includeByName": {
-              "timestamp": true,
-              "agent.name": true,
-              "data.dstuser": true,
-              "data.srcip": true,
-              "rule.description": true
-            },
             "indexByName": {
-              "timestamp": 0,
+              "timestamp (max)": 0,
               "agent.name": 1,
-              "data.dstuser": 2,
-              "data.srcip": 4,
-              "rule.description": 5
+              "User": 2,
+              "data.srcip": 3,
+              "timestamp (count)": 4
             },
             "renameByName": {
-              "timestamp": "Time",
+              "timestamp (max)": "Time",
+              "timestamp (count)": "Times",
               "agent.name": "Device",
-              "data.dstuser": "User",
-              "data.srcip": "From",
-              "rule.description": "How"
+              "data.srcip": "From"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -547,7 +603,8 @@
         "defaults": {
           "custom": {
             "align": "left"
-          }
+          },
+          "noValue": "Nothing in this time range"
         },
         "overrides": [
           {
@@ -558,7 +615,23 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 175
+                "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Times"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
               }
             ]
           },
@@ -570,7 +643,91 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Command"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What happened"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "File or setting"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
               }
             ]
           },
@@ -582,7 +739,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 90
+                "value": 140
               }
             ]
           },
@@ -594,7 +751,31 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           }
@@ -606,9 +787,9 @@
       "title": "Failed logins",
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 6
+        "w": 24,
+        "x": 0,
+        "y": 15
       },
       "datasource": {
         "type": "grafana-opensearch-datasource",
@@ -628,7 +809,7 @@
               "id": "1",
               "type": "raw_data",
               "settings": {
-                "size": "200",
+                "size": "500",
                 "order": "desc",
                 "useTimeRange": true
               }
@@ -640,29 +821,91 @@
       ],
       "transformations": [
         {
+          "id": "calculateField",
+          "options": {
+            "mode": "reduceRow",
+            "alias": "User",
+            "reduce": {
+              "include": [
+                "data.srcuser",
+                "data.dstuser",
+                "data.win.eventdata.targetUserName"
+              ],
+              "reducer": "firstNotNull"
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent.name": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "User": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "data.srcip": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule.description": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "timestamp": {
+                "aggregations": [
+                  "max",
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
-            "includeByName": {
-              "timestamp": true,
-              "agent.name": true,
-              "data.dstuser": true,
-              "data.srcip": true,
-              "rule.description": true
-            },
             "indexByName": {
-              "timestamp": 0,
+              "timestamp (max)": 0,
               "agent.name": 1,
-              "data.dstuser": 2,
+              "User": 2,
               "data.srcip": 3,
-              "rule.description": 4
+              "rule.description": 4,
+              "timestamp (count)": 5
             },
             "renameByName": {
-              "timestamp": "Time",
+              "timestamp (max)": "Time",
+              "timestamp (count)": "Times",
               "agent.name": "Device",
-              "data.dstuser": "User",
               "data.srcip": "From",
               "rule.description": "What happened"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -674,7 +917,8 @@
         "defaults": {
           "custom": {
             "align": "left"
-          }
+          },
+          "noValue": "Nothing in this time range"
         },
         "overrides": [
           {
@@ -685,7 +929,23 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 175
+                "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Times"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
               }
             ]
           },
@@ -697,7 +957,91 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Command"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What happened"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "File or setting"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
               }
             ]
           },
@@ -709,7 +1053,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 140
               }
             ]
           },
@@ -721,7 +1065,31 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 130
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           }
@@ -733,9 +1101,9 @@
       "title": "Admin commands",
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 24,
         "x": 0,
-        "y": 15
+        "y": 24
       },
       "datasource": {
         "type": "grafana-opensearch-datasource",
@@ -755,7 +1123,7 @@
               "id": "1",
               "type": "raw_data",
               "settings": {
-                "size": "200",
+                "size": "500",
                 "order": "desc",
                 "useTimeRange": true
               }
@@ -767,26 +1135,71 @@
       ],
       "transformations": [
         {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent.name": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "data.srcuser": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "data.command": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "timestamp": {
+                "aggregations": [
+                  "max",
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
-            "includeByName": {
-              "timestamp": true,
-              "agent.name": true,
-              "data.srcuser": true,
-              "data.command": true
-            },
             "indexByName": {
-              "timestamp": 0,
+              "timestamp (max)": 0,
               "agent.name": 1,
               "data.srcuser": 2,
-              "data.command": 3
+              "data.command": 3,
+              "timestamp (count)": 4
             },
             "renameByName": {
-              "timestamp": "Time",
+              "timestamp (max)": "Time",
+              "timestamp (count)": "Times",
               "agent.name": "Device",
               "data.srcuser": "User",
               "data.command": "Command"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -798,7 +1211,8 @@
         "defaults": {
           "custom": {
             "align": "left"
-          }
+          },
+          "noValue": "Nothing in this time range"
         },
         "overrides": [
           {
@@ -809,7 +1223,23 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 175
+                "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Times"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
               }
             ]
           },
@@ -821,7 +1251,91 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Command"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What happened"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "File or setting"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
               }
             ]
           },
@@ -833,7 +1347,43 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           }
@@ -846,9 +1396,9 @@
       "title": "Account changes",
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 15
+        "w": 24,
+        "x": 0,
+        "y": 33
       },
       "datasource": {
         "type": "grafana-opensearch-datasource",
@@ -868,7 +1418,7 @@
               "id": "1",
               "type": "raw_data",
               "settings": {
-                "size": "200",
+                "size": "500",
                 "order": "desc",
                 "useTimeRange": true
               }
@@ -880,26 +1430,85 @@
       ],
       "transformations": [
         {
+          "id": "calculateField",
+          "options": {
+            "mode": "reduceRow",
+            "alias": "Account",
+            "reduce": {
+              "include": [
+                "data.win.eventdata.targetUserName",
+                "data.dstuser",
+                "data.srcuser"
+              ],
+              "reducer": "firstNotNull"
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent.name": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "Account": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule.description": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "timestamp": {
+                "aggregations": [
+                  "max",
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
-            "includeByName": {
-              "timestamp": true,
-              "agent.name": true,
-              "rule.description": true,
-              "data.dstuser": true
-            },
             "indexByName": {
-              "timestamp": 0,
+              "timestamp (max)": 0,
               "agent.name": 1,
-              "rule.description": 2,
-              "data.dstuser": 3
+              "Account": 2,
+              "rule.description": 3,
+              "timestamp (count)": 4
             },
             "renameByName": {
-              "timestamp": "Time",
+              "timestamp (max)": "Time",
+              "timestamp (count)": "Times",
               "agent.name": "Device",
-              "rule.description": "What happened",
-              "data.dstuser": "Account"
+              "rule.description": "What happened"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -911,7 +1520,8 @@
         "defaults": {
           "custom": {
             "align": "left"
-          }
+          },
+          "noValue": "Nothing in this time range"
         },
         "overrides": [
           {
@@ -922,7 +1532,23 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 175
+                "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Times"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
               }
             ]
           },
@@ -934,7 +1560,115 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Command"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What happened"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "File or setting"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
               }
             ]
           },
@@ -946,7 +1680,19 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           }
@@ -960,7 +1706,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 24
+        "y": 42
       },
       "datasource": {
         "type": "grafana-opensearch-datasource",
@@ -980,7 +1726,7 @@
               "id": "1",
               "type": "raw_data",
               "settings": {
-                "size": "200",
+                "size": "500",
                 "order": "desc",
                 "useTimeRange": true
               }
@@ -992,29 +1738,71 @@
       ],
       "transformations": [
         {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "timestamp",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent.name": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "syscheck.path": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "syscheck.event": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "timestamp": {
+                "aggregations": [
+                  "max",
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
-            "includeByName": {
-              "timestamp": true,
-              "agent.name": true,
-              "syscheck.path": true,
-              "syscheck.event": true,
-              "rule.description": true
-            },
             "indexByName": {
-              "timestamp": 0,
+              "timestamp (max)": 0,
               "agent.name": 1,
               "syscheck.path": 2,
               "syscheck.event": 3,
-              "rule.description": 4
+              "timestamp (count)": 4
             },
             "renameByName": {
-              "timestamp": "Time",
+              "timestamp (max)": "Time",
+              "timestamp (count)": "Times",
               "agent.name": "Device",
               "syscheck.path": "File or setting",
-              "syscheck.event": "Change",
-              "rule.description": "What happened"
+              "syscheck.event": "Change"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -1026,7 +1814,8 @@
         "defaults": {
           "custom": {
             "align": "left"
-          }
+          },
+          "noValue": "Nothing in this time range"
         },
         "overrides": [
           {
@@ -1037,7 +1826,23 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 175
+                "value": 180
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsUS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Times"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
               }
             ]
           },
@@ -1045,6 +1850,126 @@
             "matcher": {
               "id": "byName",
               "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Command"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What happened"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "File or setting"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Change"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account"
             },
             "properties": [
               {
@@ -1081,7 +2006,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 42
       },
       "targets": [
         {

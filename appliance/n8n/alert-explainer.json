@@ -342,7 +342,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "text/plain",
-        "body": "={{ 'ai_explanations,alarm=' + $json.alarm.replace(/[ ,=]/g, c => '\\\\' + c) + ',severity=' + $json.severity + ' explanation=\"' + $json.explanation.replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/\\n+/g, ' | ') + '\",model=\"' + $env.OLLAMA_MODEL + '\"' + (s => s ? ',src_ip=\"' + (s.data?.srcip || s.data?.src_ip || '-') + '\",machine=\"' + (s.agent?.name || '-') + '\"' : '')((($('Latest Wazuh events').item.json.hits || {}).hits || [])[0]?._source) }}",
+        "body": "={{ 'ai_explanations,alarm=' + $json.alarm.replace(/[ ,=]/g, c => '\\\\' + c) + ',severity=' + $json.severity + ' explanation=\"' + $json.explanation.replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/\\n+/g, ' | ') + '\",model=\"' + $env.OLLAMA_MODEL + '\"' + (h => h ? ',src_ip=\"' + (h._source.data?.srcip || h._source.data?.src_ip || '-') + '\",machine=\"' + (h._source.agent?.name || '-') + '\",ref=\"' + h._id + '\"' : '')((($('Latest Wazuh events').item.json.hits || {}).hits || [])[0]) }}",
         "options": {}
       },
       "id": "ac165179-947e-4b51-9aaa-2b188d203c8d",

@@ -173,7 +173,7 @@
         "defaults": {
           "unit": "suffix: active alarm(s)",
           "decimals": 0,
-          "noValue": "No current alarms are active",
+          "noValue": "No current alarms",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -195,7 +195,7 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "No current alarms are active",
+                  "text": "No current alarms",
                   "color": "green",
                   "index": 0
                 }
@@ -506,7 +506,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 90
+                "value": 100
               },
               {
                 "id": "mappings",
@@ -514,9 +514,9 @@
                   {
                     "type": "regex",
                     "options": {
-                      "pattern": ".*",
+                      "pattern": "^(.{6}).*$",
                       "result": {
-                        "text": "Open \u2197",
+                        "text": "$1 \u2197",
                         "index": 0
                       }
                     }
@@ -536,6 +536,10 @@
               {
                 "id": "noValue",
                 "value": " "
+              },
+              {
+                "id": "displayName",
+                "value": "Ref"
               }
             ]
           }
@@ -798,7 +802,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 90
+                "value": 100
               },
               {
                 "id": "mappings",
@@ -806,9 +810,9 @@
                   {
                     "type": "regex",
                     "options": {
-                      "pattern": ".*",
+                      "pattern": "^(.{6}).*$",
                       "result": {
-                        "text": "Open \u2197",
+                        "text": "$1 \u2197",
                         "index": 0
                       }
                     }
@@ -824,6 +828,10 @@
                     "targetBlank": true
                   }
                 ]
+              },
+              {
+                "id": "displayName",
+                "value": "Ref"
               }
             ]
           }
@@ -851,7 +859,7 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "query": "import \"regexp\"\nimport \"date\"\n\nfrom(bucket: \"monitoring\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"ai_explanations\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> map(fn: (r) => ({r with\n      what: if regexp.matchRegexpString(r: /What happened:/, v: r.explanation) then regexp.replaceAllString(r: /^.*What happened:\\s*([^|]*?)\\s*(\\|.*)?$/, v: r.explanation, t: \"$1\") else r.explanation,\n      todo: if regexp.matchRegexpString(r: /What to do:/, v: r.explanation) then regexp.replaceAllString(r: /^.*What to do:\\s*([^|]*?)\\s*(\\|.*)?$/, v: r.explanation, t: \"$1\") else \"\",\n      ip: if exists r.src_ip then r.src_ip else \"-\",\n      machine: if exists r.machine then r.machine else \"-\",\n      wfrom: string(v: date.sub(d: 30m, from: r._time)),\n      wto: string(v: date.add(d: 15m, to: r._time))\n  }))\n  |> keep(columns: [\"_time\", \"severity\", \"what\", \"ip\", \"machine\", \"todo\", \"wfrom\", \"wto\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 20)"
+          "query": "import \"regexp\"\nimport \"date\"\n\nfrom(bucket: \"monitoring\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"ai_explanations\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> map(fn: (r) => ({r with\n      what: if regexp.matchRegexpString(r: /What happened:/, v: r.explanation) then regexp.replaceAllString(r: /^.*What happened:\\s*([^|]*?)\\s*(\\|.*)?$/, v: r.explanation, t: \"$1\") else r.explanation,\n      todo: if regexp.matchRegexpString(r: /What to do:/, v: r.explanation) then regexp.replaceAllString(r: /^.*What to do:\\s*([^|]*?)\\s*(\\|.*)?$/, v: r.explanation, t: \"$1\") else \"\",\n      ip: if exists r.src_ip then r.src_ip else \"-\",\n      machine: if exists r.machine then r.machine else \"-\",\n      ref: if exists r.ref then r.ref else \"\",\n      wfrom: string(v: date.sub(d: 30m, from: r._time)),\n      wto: string(v: date.add(d: 15m, to: r._time))\n  }))\n  |> keep(columns: [\"_time\", \"severity\", \"what\", \"ip\", \"machine\", \"todo\", \"ref\", \"wfrom\", \"wto\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 20)"
         }
       ],
       "options": {
@@ -1011,37 +1019,8 @@
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Wazuh"
-              },
-              {
-                "id": "custom.width",
-                "value": 90
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "regex",
-                    "options": {
-                      "pattern": ".*",
-                      "result": {
-                        "text": "Open \u2197",
-                        "index": 0
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "title": "See these events in Wazuh",
-                    "url": "${wazuh:raw}/app/data-explorer/discover#?_a=(discover:(columns:!(rule.description,agent.name,rule.level,data.srcip),isDirty:!f,sort:!()),metadata:(indexPattern:'wazuh-alerts-*',view:discover))&_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'${__data.fields.wfrom}',to:'${__data.fields.wto}'))&_q=(filters:!(),query:(language:kuery,query:'rule.level >= 8'))",
-                    "targetBlank": true
-                  }
-                ]
+                "id": "custom.hidden",
+                "value": true
               }
             ]
           },
@@ -1060,6 +1039,51 @@
                 "value": true
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ref"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ref"
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^(.{6}).*$",
+                      "result": {
+                        "text": "$1 \u2197",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "noValue",
+                "value": " "
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this alert in Wazuh",
+                    "url": "${wazuh:raw}/app/data-explorer/discover#?_a=(discover:(columns:!(rule.description,agent.name,rule.level,data.srcip),isDirty:!f,sort:!()),metadata:(indexPattern:'wazuh-alerts-*',view:discover))&_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'${__data.fields.wfrom}',to:'${__data.fields.wto}'))&_q=(filters:!(),query:(language:kuery,query:'_id:\"${__value.raw}\"'))",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1075,7 +1099,8 @@
               "machine": 4,
               "todo": 5,
               "wfrom": 6,
-              "wto": 7
+              "wto": 7,
+              "ref": 8
             }
           }
         }
