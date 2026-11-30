@@ -2,7 +2,7 @@
 # The "lsmsy" command (setup links it to /usr/local/bin, so it works anywhere).
 #   lsmsy             addresses, version and commands
 #   lsmsy password    set a new Grafana, Wazuh or NetAlertX password
-#   lsmsy status      is everything running?
+#   lsmsy status      check every part and say what to fix
 #   lsmsy firewall    which ports are open
 #   lsmsy update      update to the newest version
 #   lsmsy backup      make a backup now            lsmsy restore   put it back
@@ -108,10 +108,10 @@ case "${1:-}" in
     [ -n "${2:-}" ] || { echo "  usage: lsmsy users"; exit 1; }
     del_user "$2" ;;
   status)
-    sudo docker ps --format '{{.Names}}: {{.Status}}' | sed 's/^/  /'
-    for s in wazuh-manager wazuh-indexer wazuh-dashboard suricata; do
-      echo "  $s: $(systemctl is-active "$s")"
-    done ;;
+    sudo "$dir/setup/health.sh"
+    n=$?
+    echo
+    if [ "$n" = 0 ]; then echo "  Everything works."; else echo "  $n problem$([ "$n" = 1 ] || echo s) to fix (see FIX above)."; fi ;;
   test)
     wait_between test 300
     # 8 fake failed SSH logins (just enough for one alarm) from a documentation-only address (192.0.2.99).
@@ -152,8 +152,15 @@ case "${1:-}" in
     echo
     echo "  Installed in $dir"
     echo
+    if out=$(sudo "$dir/setup/health.sh" quiet); then
+      echo "  Status:     everything works"
+    else
+      echo "  Status:     something needs fixing"
+      echo "$out"
+    fi
+    echo
     echo "  Everyday"
-    echo "    lsmsy status      is everything running?"
+    echo "    lsmsy status      check every part and say what to fix"
     echo "    lsmsy test        send a fake alarm to check alarms and email work"
     echo "    lsmsy report      this week's security summary (also emailed on Mondays)"
     echo "  Accounts and access"
