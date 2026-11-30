@@ -154,7 +154,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ size: 3, sort: [{ timestamp: 'desc' }], query: { bool: { filter: [ { range: { timestamp: { gte: 'now-15m' } } }, { query_string: { query: $json.search } } ] } }, _source: ['timestamp','rule.description','rule.level','rule.id','rule.groups','rule.firedtimes','agent.name','data.srcip','data.src_ip','data.srcuser','data.dstuser','data.win.eventdata.targetUserName','data.alert.signature'] }) }}",
+        "jsonBody": "={{ JSON.stringify({ size: 3, sort: [{ timestamp: 'desc' }, { _doc: 'desc' }], collapse: { field: 'rule.id' }, query: { bool: { filter: [ { range: { timestamp: { gte: 'now-15m' } } }, { query_string: { query: $json.search } } ] } }, _source: ['timestamp','rule.description','rule.level','rule.id','rule.groups','rule.firedtimes','agent.name','data.srcip','data.src_ip','data.srcuser','data.dstuser','data.win.eventdata.targetUserName','data.alert.signature'] }) }}",
         "options": {
           "allowUnauthorizedCerts": true,
           "timeout": 20000
@@ -211,7 +211,7 @@
         "url": "={{ $env.OLLAMA_URL }}/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $env.OLLAMA_MODEL, stream: false, keep_alive: '30m', options: { num_thread: 3, temperature: 0.2, num_ctx: 4096, num_predict: 300 }, messages: [ { role: 'system', content: \"You explain security alarms from LoNSeMonSy, a network monitoring system, to a small-business owner who is not a security expert.\\n\\nReply with exactly three lines and nothing else:\\nWhat happened: <one or two plain sentences>\\nHow serious: <the severity word given in the facts>. <one short reason>\\nWhat to do: <one or two sentences that tell the owner what to do, based on the suggested action. You may say briefly why it helps.>\\n\\nRules:\\n- Use only the facts you are given. Never invent IP addresses, machine names, usernames, counts, times or causes.\\n- If something is not in the facts, say \\\"unknown\\\" instead of guessing.\\n- Use the severity word exactly as given in the facts; do not change it.\\n- Only say an address was blocked if the facts say LoNSeMonSy blocked it. Say which IP was blocked.\\n- Mention the source IP address when the facts give one.\\n- For \\\"What to do\\\", start from the \\\"suggested action\\\" given for each event and make it fit this alarm (name the machine or address). Do not add advice that is not in the suggested action.\\n- If the source IP is \\\"unknown\\\", do not mention a source IP at all.\\n- If the events are unrelated, say so briefly.\\n- No markdown, no bullet points, no extra lines.\\n\\nBackground:\\n- \\\"ET SCAN\\\" events come from Suricata and mean something scanned the appliance for open ports.\\n- \\\"Log file size reduced\\\" right after midnight is the nightly log rotation, not an attack.\\n- \\\"Windows application error event\\\" means a program on that Windows PC crashed or reported an error.\" }, { role: 'user', content: ($env.OLLAMA_MODEL.startsWith('qwen3') && !$env.OLLAMA_MODEL.includes('instruct') ? '/no_think\\n' : '') + $json.facts } ] }, $env.OLLAMA_MODEL.startsWith('qwen3') && !$env.OLLAMA_MODEL.includes('instruct') ? { think: false } : {})) }}",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $env.OLLAMA_MODEL, stream: false, keep_alive: '30m', options: { num_thread: 3, temperature: 0.2, num_ctx: 4096, num_predict: 300 }, messages: [ { role: 'system', content: \"You explain security alarms from LoNSeMonSy, a network monitoring system, to a small-business owner who is not a security expert.\\n\\nReply with exactly three lines and nothing else:\\nWhat happened: <one or two plain sentences>\\nHow serious: <the severity word given in the facts>. <one short reason>\\nWhat to do: <one or two sentences that tell the owner what to do, based on the suggested action. You may say briefly why it helps.>\\n\\nRules:\\n- Use only the facts you are given. Never invent IP addresses, machine names, usernames, counts, times or causes.\\n- If something is not in the facts, say \\\"unknown\\\" instead of guessing.\\n- Use the severity word exactly as given in the facts; do not change it.\\n- Only say an address was blocked if the facts say LoNSeMonSy blocked it. Say which IP was blocked.\\n- Mention the source IP address when the facts give one.\\n- For \\\"What to do\\\", start from the \\\"suggested action\\\" given for each event and make it fit this alarm (name the machine or address). Do not add advice that is not in the suggested action.\\n- If the source IP is \\\"unknown\\\", do not mention a source IP at all.\\n- If the events are unrelated, say so briefly.\\n- No markdown, no bullet points, no extra lines.\\n\\nBackground:\\n- \\\"ET SCAN\\\" events come from Suricata and mean something scanned the appliance for open ports.\\n- \\\"Log file size reduced\\\" right after midnight is the nightly log rotation, not an attack.\\n- \\\"Windows application error event\\\" means a program on that Windows PC crashed or reported an error.\" }, { role: 'user', content: ($env.OLLAMA_MODEL.startsWith('qwen3') && !$env.OLLAMA_MODEL.includes('instruct') ? '/no_think\\n' : '') + $('Facts for the AI').item.json.facts } ] }, $env.OLLAMA_MODEL.startsWith('qwen3') && !$env.OLLAMA_MODEL.includes('instruct') ? { think: false } : {})) }}",
         "options": {
           "timeout": 360000
         }
@@ -342,7 +342,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "text/plain",
-        "body": "={{ 'ai_explanations,alarm=' + $json.alarm.replace(/[ ,=]/g, c => '\\\\' + c) + ',severity=' + $json.severity + ' explanation=\"' + $json.explanation.replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/\\n+/g, ' | ') + '\",model=\"' + $env.OLLAMA_MODEL + '\"' + (h => h ? ',src_ip=\"' + (h._source.data?.srcip || h._source.data?.src_ip || '-') + '\",machine=\"' + (h._source.agent?.name || '-') + '\",ref=\"' + h._id + '\"' : '')((($('Latest Wazuh events').item.json.hits || {}).hits || [])[0]) }}",
+        "body": "={{ 'ai_explanations,alarm=' + $json.alarm.replace(/[ ,=]/g, c => '\\\\' + c) + ',severity=' + $json.severity + ' explanation=\"' + $json.explanation.replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/\\n+/g, ' | ') + '\",model=\"' + $env.OLLAMA_MODEL + '\"' + (h => h ? ',src_ip=\"' + (h._source.data?.srcip || h._source.data?.src_ip || '-') + '\",machine=\"' + (h._source.agent?.name || '-') + '\",ref=\"' + h._id + '\"' : '')((hs => hs.find(h => String(h._source.rule?.id) !== '651') || hs[0])((($('Latest Wazuh events').item.json.hits || {}).hits || []))) }}",
         "options": {}
       },
       "id": "ac165179-947e-4b51-9aaa-2b188d203c8d",
@@ -377,11 +377,20 @@
           "conditions": [
             {
               "id": "2444e9c4-6023-4695-9621-1b52b01112de",
-              "leftValue": "={{ $json.facts }}",
+              "leftValue": "={{ $('Facts for the AI').item.json.facts }}",
               "rightValue": "Event 1:",
               "operator": {
                 "type": "string",
                 "operation": "contains"
+              }
+            },
+            {
+              "id": "3bc4edf2-988a-4cca-9596-6f6f8fe37eec",
+              "leftValue": "={{ ($json.results?.[0]?.series || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
               }
             }
           ],
@@ -398,6 +407,45 @@
         300
       ],
       "notes": "Only explain alarms we found real Wazuh events for. Without them the AI would be guessing; the normal Grafana alarm email has already gone out."
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.INFLUX_URL }}/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "db",
+              "value": "={{ $env.INFLUXDB_BUCKET }}"
+            },
+            {
+              "name": "q",
+              "value": "={{ \"SELECT count(\\\"ref\\\") FROM ai_explanations WHERE \\\"ref\\\" = '\" + (((((hs => hs.find(h => String(h._source.rule?.id) !== '651') || hs[0])((($('Latest Wazuh events').item.json.hits || {}).hits || [])))) || {})._id || 'none').replace(/'/g, '') + \"' AND time > now() - 3d\" }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Token {{ $env.INFLUXDB_ADMIN_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "e55a86e4-d438-46c6-b9b1-c3762291c1f0",
+      "name": "Already explained",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        460
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -460,7 +508,7 @@
       "main": [
         [
           {
-            "node": "Found real events",
+            "node": "Already explained",
             "type": "main",
             "index": 0
           }
@@ -517,6 +565,17 @@
         [
           {
             "node": "Ask the local AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already explained": {
+      "main": [
+        [
+          {
+            "node": "Found real events",
             "type": "main",
             "index": 0
           }

@@ -25,6 +25,8 @@ policies:
         object_matchers:
           - ["severity", "=~", "medium|high|critical"]
         group_wait: 10s
+        # while an alarm stays on, ask again every 5 min; n8n only explains alerts it hasn't explained yet
+        repeat_interval: 5m
         continue: true
       - receiver: lonsemonsy-email-urgent   # Critical repeats every hour, High every 4
         object_matchers:
