@@ -539,7 +539,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ref"
+                "value": "Wazuh ID"
               }
             ]
           }
@@ -831,7 +831,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ref"
+                "value": "Wazuh ID"
               }
             ]
           }
@@ -1048,7 +1048,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ref"
+                "value": "Wazuh ID"
               },
               {
                 "id": "custom.width",
