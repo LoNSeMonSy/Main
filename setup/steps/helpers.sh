@@ -111,9 +111,6 @@ set_env() {
 # qr TEXT: a small QR code a phone can scan (the text is always printed too, for laptops).
 qr() { if command -v qrencode >/dev/null; then qrencode -t ANSIUTF8 -l L -m 2 "$1" | sed 's/^/  /'; fi; }
 
-# The guide with clickable links, for a phone or another computer.
-GUIDE=https://github.com/LoNSeMonSy/Main/blob/${branch:-main}/setup/HELP.md
-
 # ip_access on|off LAN IFACE: may computers on this network open the dashboards by IP address?
 # Off once remote access works (then only Tailscale devices get in). SSH, the Wazuh agents'
 # ports and Tailscale are never touched. Saved as IP_ACCESS, so an update keeps it.

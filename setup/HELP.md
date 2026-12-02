@@ -1,6 +1,6 @@
 # Setup help
 
-Setup asks a few questions, then does the rest on its own. At any question, type `?` and press Enter to see its part of this page. Press Enter on its own to take the answer shown in [brackets].
+Setup asks a few questions and signs in to Tailscale, then does the rest on its own without asking anything else. At any question, type `?` and press Enter to see its part of this page. Press Enter on its own to take the answer shown in [brackets].
 
 ## Before you start
 
@@ -37,7 +37,7 @@ Any other city: run `timedatectl list-timezones` to see them all.
 
 ## Business name
 
-Shown at the top of the dashboard and as the sender of alarm emails, e.g. `Acme Dental`. Press Enter to skip; nothing else depends on it.
+Shown at the top of the dashboard and as the sender of alarm emails, e.g. `Acme Dental`.
 
 ## Alarm emails
 
@@ -82,7 +82,7 @@ Opens the dashboards from anywhere (a phone, a laptop at home) using [Tailscale]
 **Cost:** Tailscale's free plan is for personal use. A business needs a paid plan, billed per user, and changes its own account to it: see [Tailscale's prices](https://tailscale.com/pricing).
 
 1. Best: use the Gmail account the alarm emails are sent from. Google only gives it an app password while its 2-step verification is on, and setup checks that you signed in with it. Without alarm emails, pick the Google, Microsoft or GitHub account you'll sign in with and turn on its 2-step verification ([Google](https://myaccount.google.com/signinoptions/two-step-verification), [Microsoft](https://account.microsoft.com/security), [GitHub](https://github.com/settings/security)). Neither LoNSeMonSy nor Tailscale forces this: without it, that account's password is enough to get in. Save its backup codes too, in case you lose your phone.
-2. At the end of setup, LoNSeMonSy shows a sign-in link and a QR code. Type the link into a browser on any computer, or scan the code with your phone, and sign in. That makes a Tailscale account if you don't have one.
+2. Right after the questions, setup shows a sign-in link and a QR code. Type the link into a browser on any computer, or scan the code with your phone, and sign in. That makes a Tailscale account if you don't have one.
 3. If asked, turn on **HTTPS Certificates** at https://login.tailscale.com/admin/dns (setup waits for it).
 4. Install the Tailscale app on each phone or laptop that should reach the dashboards, signed in to the same account. Setup shows a QR code for Grafana's address.
 
@@ -94,18 +94,18 @@ Then change these in Tailscale (setup can't do it for you):
 
 Once remote access works, the dashboards stop opening by IP address, so nobody on the office network skips the sign-in. If Tailscale stops working or you lose that account, SSH in from the office network (or use the server's own screen) and run `sudo lsmsy remote ip on`. Undo it with `sudo lsmsy remote ip off`. A new phone or laptop on the account sets off the alarm "New device can reach your dashboard".
 
-Press Enter to skip; turn it on or off later with `lsmsy remote`.
+Remote access is part of every install. If the sign-in doesn't finish, setup carries on and you finish it later with `sudo lsmsy remote`.
 
 ## AI explanations
 
 For each Medium or worse alarm, an AI writes a short note: what happened, how serious it is and what to do. It shows on the Alarms page and comes by email. The AI only explains; it never blocks or changes anything, and it can be wrong.
 
-The AI (Google's Gemma 3, run by [Ollama](https://ollama.com)) runs on your own network, so alarm data never leaves it. Two choices:
+The AI (Google's Gemma 3, run by [Ollama](https://ollama.com)) runs on your own network, so alarm data never leaves it. It's part of every install. Two choices:
 
 - **On this server (press Enter):** needs about 2 GB more memory (Gemma 3 1B). With 12 GB of memory or more, setup uses the better Gemma 3 4B (about 5 GB). A note takes about a minute.
 - **On another computer:** install Ollama there (https://ollama.com/download), make it listen on the network (`OLLAMA_HOST=0.0.0.0`), then type that computer's address, e.g. `192.168.1.60`. Setup downloads the model to it.
 
-Turn it on or off later with `lsmsy ai on` or `lsmsy ai off`.
+Turn it off later with `lsmsy ai off` (`lsmsy ai on` turns it back on).
 
 ## Passwords
 

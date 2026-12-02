@@ -22,14 +22,14 @@ See the unseen within your private local network.
 - **New device alarm:** NetAlertX spots unknown devices on the network
 - **Port scan alarm:** Suricata spots scans of this machine
 - **Firewall on by default:** only the ports LoNSeMonSy needs, only from your network
-- **AI alarm explainer (optional):** a short plain-English note on each serious alarm, what happened and what to do; it runs on your own network
+- **AI alarm explainer:** a short plain-English note on each serious alarm, what happened and what to do; it runs on your own network
 - **One dashboard:** Grafana's Alarms page, with email alarms
 - **Vulnerabilities page:** pick a device, see which software to update and which settings to fix
 - **Audit page:** who logged in, failed logins, admin commands, account and file changes
 - **System Health page:** CPU, memory, disk and network of the server, with alarms when the disk or memory fills up
 - **Update check:** Grafana shows when a new version is out
 - **Backups every night:** on the server, and optionally to Amazon S3 or Backblaze, encrypted, with an alarm if they stop
-- **Remote access (optional):** open the dashboards from anywhere over HTTPS with Tailscale
+- **Remote access:** open the dashboards from anywhere over HTTPS with Tailscale
 
 LoNSeMonSy finds problems and tells you within minutes. It doesn't replace your router's firewall, antivirus or updates.
 

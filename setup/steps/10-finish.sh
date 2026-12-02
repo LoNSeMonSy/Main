@@ -60,9 +60,10 @@ fi
 # AI explanations, if turned on (also re-applied after an update).
 if [ "$(get AI_ENABLED)" = true ]; then setup/ai.sh on || echo "  AI explanations didn't start; try again with: lsmsy ai on"; fi
 
-# Remote access, if asked for in the questions (TS_AUTHKEY=tskey-... signs in without the link).
+# Remote access, signed in during the questions (TS_AUTHKEY=tskey-... signs in without the link).
+# NO_PROMPT: it never asks here; if the sign-in didn't finish, it says how to finish it later.
 if [ -n "${remote:-}" ] || [ -n "${TS_AUTHKEY:-}" ]; then
-  setup/remote.sh on || echo "  remote access didn't start; try again with: lsmsy remote"
+  NO_PROMPT=1 setup/remote.sh on || true
 fi
 setup/remote-check.sh >/dev/null 2>&1 || true
 
@@ -92,10 +93,8 @@ echo
 echo "  Grafana on your phone (scan with the camera):"
 qr "$grafana"
 echo
-echo "  Save these passwords in a password manager now. They aren't shown again."
-echo "  Forgot one, or someone else has it: lsmsy password grafana (or wazuh, netalertx)"
-echo "  Not sure what something means: setup/HELP.md"
-echo "  Protect a computer with a Wazuh agent: see wazuh/README.md"
+echo "  To change a password: lsmsy password grafana (or wazuh, netalertx)"
+echo "  To protect another computer: see wazuh/README.md"
 echo "  Everything else: type lsmsy"
 
 # The first install ends with one test alarm, so the first sign-in shows that alarms and email work.

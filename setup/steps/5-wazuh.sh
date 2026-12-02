@@ -18,6 +18,10 @@ else
   curl -fsSo /root/wazuh-install.sh "https://packages.wazuh.com/$ver/wazuh-install.sh"
   run "Installing Wazuh $ver" bash -c "cd /root && bash wazuh-install.sh -a $ignore"
 fi
+# Keep apt upgrade from updating Wazuh's parts one at a time (they must stay on the same version).
+if [ -d /var/ossec ]; then
+  apt-mark hold wazuh-manager wazuh-indexer wazuh-dashboard filebeat >/dev/null 2>&1 || true
+fi
 
 # Grafana reads the alerts with Wazuh's built-in read-only user "readall".
 if [ -f "$BUNDLE" ]; then

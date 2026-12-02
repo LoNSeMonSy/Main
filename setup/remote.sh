@@ -5,7 +5,9 @@
 # Microsoft or GitHub account you sign in with: turn it on there, Tailscale doesn't force it.
 #   lsmsy remote          is it on, which devices can connect, turn it on or off
 #   lsmsy remote ip on    open the dashboards by IP address too, if Tailscale isn't working (ip off: undo)
-#   setup/remote.sh on    turn it on (setup uses this; TS_AUTHKEY=tskey-... skips the sign-in link)
+#   setup/remote.sh signin  sign this server in to Tailscale (setup's questions use this)
+#   setup/remote.sh on    turn it on (setup uses this; TS_AUTHKEY=tskey-... skips the sign-in link;
+#                         NO_PROMPT=1 stops instead of asking, if the sign-in isn't done)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source setup/steps/helpers.sh
@@ -35,7 +37,11 @@ devices() {
     column -t -s $'\t' | sed 's/^/    /'
 }
 
-turn_on() {
+sign_in() {
+  if [ "${NO_PROMPT:-0}" = 1 ] && [ -z "${TS_AUTHKEY:-}" ] && ! { signed_in && https_on; }; then
+    echo "  Remote access isn't set up: the Tailscale sign-in didn't finish. Finish it with: sudo lsmsy remote"
+    return 1
+  fi
   if ! command -v tailscale >/dev/null; then
     run "Installing Tailscale" sh -c 'curl -fsSL https://tailscale.com/install.sh | sh'
   fi
@@ -80,7 +86,10 @@ turn_on() {
       if read -r -t 5 _; then echo "  Stopped. Run lsmsy remote once it's on."; return 1; fi
     done
   fi
+}
 
+turn_on() {
+  sign_in || return 1
   if command -v ufw >/dev/null; then ufw allow in on tailscale0 comment "Tailscale" >/dev/null; fi
   tailscale serve --bg --https=8443 http://localhost:3000 >/dev/null
   tailscale serve --bg --https=8444 http://localhost:20211 >/dev/null
@@ -121,6 +130,7 @@ turn_off() {
 }
 
 if [ "${1:-}" = on ]; then turn_on; exit; fi
+if [ "${1:-}" = signin ]; then sign_in; exit; fi
 if [ "${1:-}" = ip ]; then
   firewall_on || { echo "  The firewall is off, so nothing is blocked."; exit 1; }
   case "${2:-}" in

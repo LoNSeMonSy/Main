@@ -4,16 +4,19 @@ Newest first.
 
 ## 1.0.0 - 2026-12-01
 
-Demo Day final build.
+- This is the Demo Day version.
+- Built for CPSC 355 Demo Day on December 2, 2026, by Tim Smith, Avery Schmoyer and Logan Herndon.
 
-- lsmsy status checks every part (Wazuh, Grafana, InfluxDB, email, AI, disk) and says how to fix what's wrong; plain lsmsy shows any problems
-- AI explanations: alarms that fire again while still on get explained too, the AI sees the attack and the block, and its Wazuh ID matches the alarm tables
-- Alarms stay on for 30 minutes after they clear, so a bouncing alarm sends one email; repeat alerts are grouped with a count
-- High and Critical alarms get their own urgent email; Critical repeats every hour
-- Setup ends with a test alarm; Gmail is required for alarm emails
-- Alarm and Audit tables show times as 12/1/2026 8:00:05 pm, with a Wazuh ID column that opens that exact alert
-- Audit tables fixed: failed logins, admin commands, account changes and file changes show the right users
-- Backup question uses the Backblaze and Amazon key names
+Changes since 0.6.2:
+
+* lsmsy status checks every part (Wazuh, Grafana, InfluxDB, email, AI, disk) and says how to fix what's wrong; plain lsmsy shows any problems
+* AI explanations: alarms that fire again while still on get explained too, the AI sees the attack and the block, and its Wazuh ID matches the alarm tables
+* Alarms stay on for 30 minutes after they clear, so a bouncing alarm sends one email; repeat alerts are grouped with a count
+* High and Critical alarms get their own urgent email; Critical repeats every hour
+* Setup ends with a test alarm; Gmail is required for alarm emails
+* Alarm and Audit tables show times as 12/1/2026 8:00:05 pm, with a Wazuh ID column that opens that exact alert
+* Audit tables fixed: failed logins, admin commands, account changes and file changes show the right users
+* Backup question uses the Backblaze and Amazon key names
 
 ## 0.6.2 - 2026-11-23
 

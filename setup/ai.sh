@@ -49,6 +49,9 @@ on() {
     run "Downloading the AI workflow tool (n8n)" compose pull --quiet n8n
     run "Downloading the AI engine (Ollama, a big download, often 10-15 minutes)" compose pull --quiet ollama
     run "Starting the AI engine" compose up -d ollama
+    # It takes a few seconds to answer after it starts; asking for the model sooner fails.
+    run "Waiting for the AI engine" timeout 120 bash -c \
+      'until docker exec ollama ollama list >/dev/null 2>&1; do sleep 2; done' || true
     run "Downloading the AI model ($model)" docker exec ollama ollama pull "$model"
   else
     run "Downloading the AI workflow tool (n8n)" compose pull --quiet n8n
@@ -73,6 +76,11 @@ on() {
   if ! run "Loading the AI workflow (a few minutes the first time)" load "$login"; then rm -f "$login"; return 1; fi
   rm -f "$login"
   run "Starting the AI workflow" compose up -d n8n
+  # Wait until the workflow is listening, or the first alarm (setup's test) reaches it too early.
+  # A GET only asks: n8n answers "did you mean POST" once it's on, without running anything.
+  run "Waiting for the AI workflow to turn on" timeout 180 bash -c 'until docker exec n8n node -e \
+    "fetch(\"http://127.0.0.1:5678/webhook/lonsemonsy-alert\").then(r=>r.text()).then(t=>process.exit(/POST/.test(t)?0:1),()=>process.exit(1))" \
+    2>/dev/null; do sleep 3; done' || true
 
   # Grafana also sends Medium or worse alarms to the workflow. Email stays the same.
   cp appliance/n8n/policies-with-ai.yaml "$POLICIES"

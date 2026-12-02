@@ -65,7 +65,7 @@ case "${1:-}" in
       *) echo "  Type grafana, wazuh or netalertx."; exit 1 ;; esac
     can_run password 60
     if sudo "$dir/setup/change-password.sh" "$what"; then just_ran password; fi ;;   # only a real change counts
-  passwords) echo "  Passwords are shown once, at the end of setup. To set a new one: lsmsy password grafana (or wazuh, netalertx)" ;;
+  passwords) echo "  To set a new password: lsmsy password grafana (or wazuh, netalertx)" ;;
   update)    wait_between update 300; sudo "$dir/setup/update.sh" ;;
   backup)
     if [ -z "${2:-}" ]; then wait_between backup 600; fi   # "backup time" and "backup setup" aren't limited

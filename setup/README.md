@@ -14,7 +14,7 @@ Requirements are in the [main README](../README.md#requirements).
 | Step | Script | What it does |
 |---|---|---|
 | 1 | [`1-basics.sh`](steps/1-basics.sh) | makes the settings file (`appliance/.env`), installs curl and the firewall tool, adds swap on machines with under 8 GB of memory, finds this machine's network |
-| 2 | [`2-questions.sh`](steps/2-questions.sh) asks: keep the IP address fixed? Business name? Where do alarm emails go? Cloud copy of the backups? Remote access? (help: [HELP.md](HELP.md)) |
+| 2 | [`2-questions.sh`](steps/2-questions.sh) asks: keep the IP address fixed? Business name? Where do alarm emails go? Cloud copy of the backups (optional)? Then remote access and the AI, and the Tailscale sign-in (help: [HELP.md](HELP.md)) |
 | 3 | [`3-docker.sh`](steps/3-docker.sh) | installs Docker |
 | 4 | [`4-settings.sh`](steps/4-settings.sh) | makes random passwords, sets the time zone and the network to scan |
 | 5 | [`5-wazuh.sh`](steps/5-wazuh.sh) | installs Wazuh with Wazuh's own installer |

@@ -90,12 +90,14 @@ questions() {
   if q_name; then
     question "Business name"
     say "It shows on the dashboard and on alarm emails." "Format: any name, e.g. Acme Dental"
-    ask site "Business name" "Business name (Enter to skip) > "
-    site=${site//[\"\\]/}             # no quotes or backslashes
+    while [ -z "$site" ]; do
+      ask site "Business name" "Business name > "
+      site=${site//[\"\\]/}           # no quotes or backslashes
+    done
   fi
   if q_email; then
     question "Alarm emails"
-    say "LoNSeMonSy uses a Gmail account to email you when something needs attention."
+    say "LoNSeMonSy emails you from a Gmail account when something needs attention."
     ask_email
   fi
   if q_backup; then
@@ -112,33 +114,24 @@ questions() {
   fi
   if q_remote; then
     question "Remote access"
-    say "Open the dashboards from anywhere with Tailscale and a 2-step sign-in." \
-        "It's free for personal use. A business pays per user: tailscale.com/pricing"
-    if confirm "Remote access" "Set up remote access? [y/N] > " N; then
-      remote=1
-      echo
-      if [ -n "${to:-}$(get ALERT_EMAIL_TO)" ]; then
-        say "You sign in at the end, with the Gmail account the alarms are sent from." \
-            "Get the Tailscale app on your phone while setup runs. Scan this for the steps:"
-      else
-        say "You sign in at the end. Turn on that account's 2-step verification and get the" \
-            "Tailscale app on your phone while setup runs. Scan this for the steps:"
-      fi
-      qr "$GUIDE#remote-access"
+    say "Tailscale lets you open the dashboards from anywhere, with a 2-step sign-in."
+    remote=1
+    if [ -n "${to:-}$(get ALERT_EMAIL_TO)" ]; then
+      say "Get the Tailscale app on your phone. You sign in after the last question," \
+          "with the alarm Gmail account."
+    else
+      say "Get the Tailscale app on your phone. You sign in after the last question."
     fi
   fi
   if q_ai; then
     question "AI explanations"
-    say "An AI on your own network explains each serious alarm. It needs about 2 GB of memory."
-    if confirm "AI explanations" "Turn on AI explanations? [y/N] > " N; then
-      ai=1
-      echo
-      say "It can also run on another computer that has Ollama." "Format: IP address, e.g. 192.168.1.60"
-      ask ai_url "AI explanations" "Other computer (Enter = this server) > "
-      if [ -n "$ai_url" ]; then
-        [[ $ai_url == http* ]] || ai_url="http://$ai_url"
-        [[ ${ai_url#*://} == *:* ]] || ai_url="$ai_url:11434"
-      fi
+    say "An AI explains each serious alarm in plain words. It uses about 2 GB of memory." \
+        "To run it on another computer with Ollama, type its IP address, e.g. 192.168.1.60"
+    ai=1
+    ask ai_url "AI explanations" "Other computer (Enter = this server) > "
+    if [ -n "$ai_url" ]; then
+      [[ $ai_url == http* ]] || ai_url="http://$ai_url"
+      [[ ${ai_url#*://} == *:* ]] || ai_url="$ai_url:11434"
     fi
   fi
 }
@@ -170,11 +163,11 @@ summary() {
     if [ -n "$r" ]; then line "Backups" "$when, here and in the cloud ($r)$saved"; else line "Backups" "$when, on this server$saved"; fi
   fi
   if q_remote; then
-    if [ -n "$remote" ]; then line "Remote access" "on (you sign in at the end)"; else line "Remote access" "off"; fi
+    line "Remote access" "on (you sign in next)"
   else line "Remote access" "on$saved"
   fi
   if q_ai; then
-    if [ -n "$ai" ]; then line "AI explanations" "on (${ai_url:-on this server})"; else line "AI explanations" "off"; fi
+    line "AI explanations" "on (${ai_url:-on this server})"
   else r=$(get OLLAMA_URL); line "AI explanations" "on, ${r:-on this server}$saved"
   fi
   echo
@@ -242,4 +235,11 @@ fi
 if [ -n "$ai" ]; then
   set_env AI_ENABLED true
   set_env OLLAMA_URL "$ai_url"
+fi
+
+# Remote access: sign this server in to Tailscale now, so nothing after the questions needs an answer.
+if [ -n "$remote" ]; then
+  echo
+  setup/remote.sh signin ||
+    echo "  Setup carries on without remote access. To finish it later: sudo lsmsy remote"
 fi

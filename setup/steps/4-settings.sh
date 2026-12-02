@@ -3,13 +3,13 @@
 
 # Random passwords and keys, only where they're still blank.
 # Long ones only the programs use; short ones for the logins people type.
-for key in INFLUXDB_ADMIN_PASSWORD INFLUXDB_ADMIN_TOKEN BACKUP_PASSWORD BACKUP_API_TOKEN; do
+for key in INFLUXDB_ADMIN_PASSWORD INFLUXDB_ADMIN_TOKEN BACKUP_API_TOKEN; do
   if [ -z "$(get $key)" ]; then
     set_env "$key" "$(openssl rand -hex 24)"
     echo "  generated $key"
   fi
 done
-for key in GRAFANA_ADMIN_PASSWORD NETALERTX_PASSWORD; do
+for key in GRAFANA_ADMIN_PASSWORD NETALERTX_PASSWORD BACKUP_PASSWORD; do
   if [ -z "$(get $key)" ]; then
     set_env "$key" "$(short_pw)"
     echo "  generated $key"
