@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="images/logo.png" alt="LoNSeMonSy logo" width="220">
-
-# LoNSeMonSy
-
-**Local Network Security Monitoring System**
+<img src="images/shield.png" alt="" width="90">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/wordmark-dark.png">
+  <img src="images/wordmark.png" alt="LoNSeMonSy: Local Network Security Monitoring System" width="380">
+</picture>
 
 See the unseen within your private local network.
 
