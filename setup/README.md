@@ -1,8 +1,7 @@
 # Setup
 
 ```bash
-git clone https://github.com/LoNSeMonSy/Main.git lonsemonsy && cd lonsemonsy
-sudo ./setup/setup.sh
+git clone https://github.com/LoNSeMonSy/Main.git lonsemonsy && cd lonsemonsy && sudo ./setup/setup.sh
 ```
 
 Requirements are in the [main README](../README.md#requirements).

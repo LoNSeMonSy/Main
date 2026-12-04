@@ -58,8 +58,7 @@ Enough for about 25 computers.
 ## Install
 
 ```bash
-git clone https://github.com/LoNSeMonSy/Main.git lonsemonsy && cd lonsemonsy
-sudo ./setup/setup.sh
+git clone https://github.com/LoNSeMonSy/Main.git lonsemonsy && cd lonsemonsy && sudo ./setup/setup.sh
 ```
 
 ## Using it
