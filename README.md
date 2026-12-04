@@ -33,6 +33,18 @@ See the unseen within your private local network.
 
 LoNSeMonSy finds problems and tells you within minutes. It doesn't replace your router's firewall, antivirus or updates.
 
+## What it looks like
+
+**[Try it in your browser](https://timsmithh23.github.io/capstone-project/try-it.html)**: a copy of the dashboard with fake data, where you can click through the pages and set off a test alarm.
+
+Grafana is the main screen. These are its pages:
+
+![The Grafana pages](./images/grafana-tabs.gif)
+
+Each serious alarm also comes with a short AI note by email:
+
+![An AI alarm email](./images/ai-alarm-email.jpg)
+
 ![How it fits in your network](./images/customer_site_architecture.png)
 
 ## Requirements
