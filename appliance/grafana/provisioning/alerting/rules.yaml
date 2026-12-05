@@ -655,6 +655,12 @@ groups:
                     type: lt
                     params: [1]
 
+
+  - orgId: 1
+    name: capacity
+    folder: LoNSeMonSy Alerts
+    interval: 5m
+    rules:
       # ------------------------------------------------------------------
       # The server's disk is almost full (numbers from Telegraf, see the
       # System Health page). A full disk stops Wazuh and Grafana.
@@ -715,7 +721,7 @@ groups:
         annotations:
           headline: "The server is low on memory"
           summary: >-
-            The server has used over 95% of its memory for 10 minutes. It needs more memory.
+            The server has used over 95% of its memory, or over 90% of its swap, for 10 minutes. Close unused programs or add memory.
         labels:
           email_when_resolved: "yes"
           severity: medium
@@ -729,11 +735,23 @@ groups:
             datasourceUid: P951FEA4DE68E13C5
             model:
               refId: A
+              # 1 when memory is over 95% or swap over 90%, else 0. No swap = memory only.
               query: |
-                from(bucket: "monitoring")
+                mem = from(bucket: "monitoring")
                   |> range(start: -10m)
                   |> filter(fn: (r) => r._measurement == "mem" and r._field == "used_percent")
+                  |> group()
                   |> mean()
+                  |> map(fn: (r) => ({_time: r._stop, _value: if r._value > 95.0 then 1.0 else 0.0}))
+                swap = from(bucket: "monitoring")
+                  |> range(start: -10m)
+                  |> filter(fn: (r) => r._measurement == "swap" and r._field == "used_percent")
+                  |> group()
+                  |> mean()
+                  |> map(fn: (r) => ({_time: r._stop, _value: if r._value > 90.0 then 1.0 else 0.0}))
+                union(tables: [mem, swap])
+                  |> group()
+                  |> max()
           - refId: B
             datasourceUid: __expr__
             model:
@@ -750,7 +768,7 @@ groups:
               conditions:
                 - evaluator:
                     type: gt
-                    params: [95]
+                    params: [0]
 
 # Rules that used to ship and are removed on update.
 deleteRules:
